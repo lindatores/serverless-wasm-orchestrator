@@ -1,0 +1,44 @@
+{
+    "name": "serverless-wasm-orchestrator",
+    "version": "0.1.0",
+    "description": "A TypeScript-based serverless function orchestration engine with WebAssembly (Wasm) hooks for custom logic and extensibility.",
+    "main": "dist/index.js",
+    "scripts": {
+        "start": "ts-node src/index.ts",
+        "build": "tsc",
+        "serve": "node dist/index.js",
+        "test": "jest",
+        "lint": "eslint . --ext .ts",
+        "format": "prettier --write \"src/**/*.ts\""
+    },
+    "keywords": [
+        "serverless",
+        "orchestration",
+        "workflow",
+        "webassembly",
+        "wasm",
+        "typescript",
+        "event-driven"
+    ],
+    "author": "Your Name/Organization",
+    "license": "MIT",
+    "dependencies": {
+        "ajv": "^8.12.0",
+        "express": "^4.18.2",
+        "uuid": "^9.0.1"
+    },
+    "devDependencies": {
+        "@types/express": "^4.17.21",
+        "@types/jest": "^29.5.11",
+        "@types/node": "^20.11.5",
+        "@types/uuid": "^9.0.8",
+        "@typescript-eslint/eslint-plugin": "^6.19.1",
+        "@typescript-eslint/parser": "^6.19.1",
+        "eslint": "^8.56.0",
+        "jest": "^29.7.0",
+        "prettier": "^3.2.4",
+        "ts-jest": "^29.1.1",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.3.3"
+    }
+}

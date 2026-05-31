@@ -1,0 +1,72 @@
+{
+    "id": "user-onboarding",
+    "name": "New User Onboarding Workflow",
+    "description": "Automates the onboarding process for new users including data validation and notification.",
+    "version": "1.0.0",
+    "initialState": {
+        "userId": "usr_123",
+        "email": "test@example.com",
+        "registrationDate": "2023-01-01T12:00:00Z",
+        "preferences": {}
+    },
+    "steps": [
+        {
+            "id": "step1_validate_input",
+            "type": "function",
+            "name": "Validate User Input",
+            "description": "Invokes a serverless function to validate initial user data.",
+            "config": {
+                "functionName": "validateInput"
+            },
+            "onError": "step_error_handler"
+        },
+        {
+            "id": "step2_transform_data",
+            "type": "wasm",
+            "name": "Transform User Data with Wasm Hook",
+            "description": "Uses a WebAssembly module to transform or enrich user data based on specific rules.",
+            "dependsOn": ["step1_validate_input"],
+            "config": {
+                "moduleId": "data-transformer",
+                "exportName": "process_json_data"
+            },
+            "onError": "step_error_handler"
+        },
+        {
+            "id": "step3_provision_resources",
+            "type": "function",
+            "name": "Provision User Resources",
+            "description": "Invokes a serverless function to set up user-specific resources.",
+            "dependsOn": ["step2_transform_data"],
+            "config": {
+                "functionName": "provisionUserResources"
+            },
+            "onError": "step_error_handler"
+        },
+        {
+            "id": "step4_send_welcome_email",
+            "type": "function",
+            "name": "Send Welcome Email",
+            "description": "Sends a welcome email to the newly onboarded user.",
+            "dependsOn": ["step3_provision_resources"],
+            "config": {
+                "functionName": "sendEmail"
+            }
+        },
+        {
+            "id": "step_error_handler",
+            "type": "function",
+            "name": "Handle Workflow Error",
+            "description": "Invokes an error handling function if any preceding step fails.",
+            "config": {
+                "functionName": "logErrorAndNotifyAdmin"
+            }
+        }
+    ],
+    "wasmModules": {
+        "data-transformer": {
+            "path": "examples/sample-wasm-module.wasm",
+            "exportName": "process_json_data"
+        }
+    }
+}

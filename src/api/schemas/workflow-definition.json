@@ -1,0 +1,120 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Workflow Definition",
+    "description": "Schema for defining a serverless workflow.",
+    "type": "object",
+    "required": ["id", "name", "version", "steps"],
+    "properties": {
+        "id": {
+            "type": "string",
+            "description": "Unique identifier for the workflow."
+        },
+        "name": {
+            "type": "string",
+            "description": "Human-readable name for the workflow."
+        },
+        "description": {
+            "type": "string",
+            "description": "A brief description of what the workflow does."
+        },
+        "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+            "description": "Semantic version of the workflow definition."
+        },
+        "initialState": {
+            "type": "object",
+            "description": "Initial data context for workflow instances.",
+            "additionalProperties": true
+        },
+        "steps": {
+            "type": "array",
+            "description": "Ordered list of steps in the workflow.",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/definitions/WorkflowStep"
+            }
+        },
+        "wasmModules": {
+            "type": "object",
+            "description": "Map of Wasm module IDs to their configurations, available to this workflow.",
+            "patternProperties": {
+                "^[a-zA-Z0-9_-]+$": {
+                    "type": "object",
+                    "required": ["path", "exportName"],
+                    "properties": {
+                        "path": { "type": "string", "description": "Path to the .wasm file." },
+                        "exportName": { "type": "string", "description": "Name of the function to export/call from the Wasm module." }
+                    }
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "definitions": {
+        "WorkflowStep": {
+            "type": "object",
+            "required": ["id", "type", "name"],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "description": "Unique identifier for the step within the workflow."
+                },
+                "type": {
+                    "type": "string",
+                    "enum": ["function", "wasm", "parallel", "conditional"],
+                    "description": "The type of action this step performs."
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Human-readable name for the step."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "A brief description of the step."
+                },
+                "dependsOn": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Array of step IDs that must complete successfully before this step starts."
+                },
+                "config": {
+                    "type": "object",
+                    "description": "Configuration specific to the step type.",
+                    "oneOf": [
+                        {
+                            "if": { "properties": { "type": { "const": "function" } } },
+                            "then": {
+                                "properties": {
+                                    "functionName": { "type": "string", "description": "Name of the serverless function to invoke." }
+                                },
+                                "required": ["functionName"]
+                            }
+                        },
+                        {
+                            "if": { "properties": { "type": { "const": "wasm" } } },
+                            "then": {
+                                "properties": {
+                                    "moduleId": { "type": "string", "description": "ID of the registered Wasm module to use." },
+                                    "exportName": { "type": "string", "description": "Name of the function exported by the Wasm module to call." }
+                                },
+                                "required": ["moduleId", "exportName"]
+                            }
+                        }
+                        // Add schemas for 'parallel' and 'conditional' step types here
+                    ],
+                    "additionalProperties": true
+                },
+                "onComplete": {
+                    "type": "string",
+                    "description": "ID of the next step to execute if this step completes successfully. (Optional, `dependsOn` often handles this)."
+                },
+                "onError": {
+                    "type": "string",
+                    "description": "ID of the step to execute if this step fails."
+                }
+            },
+            "additionalProperties": false
+        }
+    }
+}
